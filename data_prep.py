@@ -189,8 +189,12 @@ def load_orders():
     orders = pd.read_csv(config.ORDERS_FILE, low_memory=False)
 
     # Parse dates
+    # Shopify writes timestamps in the store's time zone ("2025-09-30 21:14:05 -0700").
+    # Take the calendar date as written: converting to UTC first moves evening
+    # orders into the next day, and month-end orders into the next month.
+    local_date = pd.to_datetime(orders["Created at"].astype(str).str[:10])
     orders["Created at"] = pd.to_datetime(orders["Created at"], utc=True)
-    orders["date"] = orders["Created at"].dt.date
+    orders["date"] = local_date.dt.date
 
     # Select key columns
     key_cols = [
