@@ -196,9 +196,9 @@ def classify_products(monthly_df):
 
 def get_category_monthly_average(category, monthly_df):
     """
-    Calculate the average monthly sales for a category.
+    Average monthly units per product in a category, over months with sales.
 
-    Used as fallback for Tier 3 products.
+    Used as the forecast for Tier 3 products.
 
     Args:
         category: Product category
@@ -211,14 +211,10 @@ def get_category_monthly_average(category, monthly_df):
     if len(cat_data) == 0:
         return 0
 
-    # Get total units and unique months
-    total_units = cat_data["total_units"].sum()
-    unique_months = cat_data["year_month"].nunique()
-
-    if unique_months == 0:
-        return 0
-
-    return total_units / unique_months
+    # One row per product-month, so this is a per-product average. Dividing the
+    # category total by the number of months instead gives the whole category's
+    # volume, which forecast every new product as if it were the entire category.
+    return cat_data["total_units"].sum() / len(cat_data)
 
 
 # =============================================================================
