@@ -59,6 +59,9 @@ SKU_PREFIX_TO_CATEGORY = {
 # Default category for unknown prefixes
 DEFAULT_CATEGORY = "OTHER"
 
+# Order lines with these financial statuses were never sold
+EXCLUDED_FINANCIAL_STATUSES = ["refunded", "voided"]
+
 
 # =============================================================================
 # CATEGORY KEYWORDS FOR TITLE-BASED CLASSIFICATION

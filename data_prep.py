@@ -368,6 +368,26 @@ def create_sku_product_mapping(orders, inventory):
     return mapping_df, stats
 
 
+def fill_missing_skus(orders):
+    """
+    Recover SKUs for order lines that have none, from the line-item name.
+
+    Early orders predate SKU tracking but still carry a name like
+    "Core Black Tee - M". Later orders with the same name and a SKU give the
+    mapping; the most common SKU for a name wins.
+
+    Returns:
+        Series of SKUs aligned to orders, with gaps filled where a name matches
+    """
+    known = orders[orders["Lineitem sku"].notna()]
+    name_to_sku = (
+        known.assign(sku=known["Lineitem sku"].apply(normalize_sku))
+        .groupby("Lineitem name")["sku"]
+        .agg(lambda s: s.mode().iloc[0])
+    )
+    return orders["Lineitem sku"].fillna(orders["Lineitem name"].map(name_to_sku))
+
+
 def create_daily_sales(orders, sku_mapping):
     """
     Create daily sales time series at SKU level.
@@ -381,8 +401,16 @@ def create_daily_sales(orders, sku_mapping):
     """
     print("\nCreating daily sales time series...")
 
-    # Filter to valid SKUs
-    valid_orders = orders[orders["Lineitem sku"].notna()].copy()
+    # Refunded and voided lines were never sold
+    sold = orders[~orders["Financial Status"].isin(config.EXCLUDED_FINANCIAL_STATUSES)].copy()
+    print(f"  Excluded {len(orders) - len(sold):,} refunded or voided lines")
+
+    missing = sold["Lineitem sku"].isna().sum()
+    sold["Lineitem sku"] = fill_missing_skus(sold)
+    still_missing = sold["Lineitem sku"].isna().sum()
+    print(f"  Recovered SKUs for {missing - still_missing:,} of {missing:,} lines without one")
+
+    valid_orders = sold[sold["Lineitem sku"].notna()].copy()
     valid_orders["sku"] = valid_orders["Lineitem sku"].apply(normalize_sku)
 
     # Aggregate by date and SKU
@@ -535,7 +563,7 @@ def generate_data_quality_report(
         report += f"| {year} | {int(row['with_sku']):,} | {int(row['total']):,} | {row['pct']:.1f}% |\n"
 
     report += f"""
-**Note:** Orders without a SKU cannot be used for SKU-level forecasting.
+**Note:** Order lines without a SKU are matched to one by line-item name where a later order shows the pairing; any left unmatched are excluded.
 
 ### SKU Mapping Quality
 
