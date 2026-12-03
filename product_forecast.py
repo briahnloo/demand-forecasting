@@ -512,9 +512,9 @@ def create_summary_visualization(results_df, output_dir):
     ax.set_title("Products by Forecasting Tier", fontsize=12, fontweight="bold")
     ax.set_xlabel("Tier")
     ax.set_ylabel("Number of Products")
-    ax.set_xticklabels(
-        ["Tier 1\n(6+ mo)", "Tier 2\n(3-5 mo)", "Tier 3\n(1-2 mo)"], rotation=0
-    )
+    tier_labels = {1: "Tier 1\n(6+ mo)", 2: "Tier 2\n(3-5 mo)", 3: "Tier 3\n(1-2 mo)"}
+    # Label only the tiers present; a run with no tier-2 products used to crash here
+    ax.set_xticklabels([tier_labels.get(int(t), f"Tier {t}") for t in tier_counts.index], rotation=0)
 
     # 2. Forecast distribution by category
     ax = axes[0, 1]
