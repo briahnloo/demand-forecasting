@@ -120,6 +120,11 @@ def prepare_prophet_data(product_handle, monthly_df, min_date, max_date):
         columns={"total_units": "y"}
     )
 
+    # Start at the product's first sale: zero-filling the months before launch
+    # reads as a flat-then-rising trend and inflates the fitted growth.
+    if len(product_data):
+        min_date = max(pd.Timestamp(min_date), product_data["ds"].min())
+
     # Create full date range
     full_range = pd.date_range(start=min_date, end=max_date, freq="MS")
     full_df = pd.DataFrame({"ds": full_range})
