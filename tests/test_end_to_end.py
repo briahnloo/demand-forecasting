@@ -9,7 +9,8 @@ from pathlib import Path
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
-STEPS = ["data_prep.py", "size_allocation.py", "product_forecast.py", "sku_allocation.py"]
+STEPS = ["data_prep.py", "size_allocation.py", "product_forecast.py", "pooled_forecast.py",
+         "sku_allocation.py"]
 
 
 def test_pipeline_runs_and_beats_trailing_mean(tmp_path):

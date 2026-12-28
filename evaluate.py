@@ -21,6 +21,7 @@ import pandas as pd
 import config
 
 FORECASTS_FILE = os.path.join(config.OUTPUT_DIR, "product_forecasts.csv")
+POOLED_FILE = os.path.join(config.OUTPUT_DIR, "pooled_forecasts.csv")
 EVAL_FILE = os.path.join(config.OUTPUT_DIR, "evaluation.md")
 
 
@@ -72,6 +73,7 @@ def bias(forecast, actual):
 
 
 METHODS = [
+    ("Pooled LightGBM", "pooled"),
     ("Pipeline (Prophet, tiered)", "forecast_units"),
     ("Seasonal naive (same month last year)", "seasonal_naive"),
     ("Trailing 3-month mean", "trailing_mean"),
@@ -88,21 +90,27 @@ def score():
     history = pd.read_csv(config.MONTHLY_SALES_FILE)
     forecasts = pd.read_csv(FORECASTS_FILE).rename(columns={"forecast_month": "year_month"})
 
+    pooled = pd.read_csv(POOLED_FILE).rename(columns={
+        "forecast_month": "year_month", "forecast_units": "pooled",
+        "lower_bound": "pooled_lower", "upper_bound": "pooled_upper"}).drop(columns="category")
+
     actuals = load_actuals(sku_mapping)
     months = sorted(actuals["year_month"].unique())
     df = (actuals
           .merge(forecasts[["product_handle", "year_month", "forecast_units",
                             "lower_bound", "upper_bound", "model_tier"]],
                  on=["product_handle", "year_month"], how="left")
+          .merge(pooled, on=["product_handle", "year_month"], how="left")
           .merge(baselines(history, months), on=["product_handle", "year_month"], how="left")
           .merge(load_truth(sku_mapping), on=["product_handle", "year_month"], how="left"))
-    df = df.fillna({"forecast_units": 0, "seasonal_naive": 0, "trailing_mean": 0, "expected_units": 0})
+    df = df.fillna({"forecast_units": 0, "pooled": 0, "seasonal_naive": 0, "trailing_mean": 0, "expected_units": 0})
     a = df["units"]
     covered = df["lower_bound"].notna()
     summary = {col: wape(df[col], a) for _, col in METHODS}
     summary["coverage"] = ((a >= df["lower_bound"]) & (a <= df["upper_bound"]))[covered].mean()
+    summary["pooled_coverage"] = ((a >= df["pooled_lower"]) & (a <= df["pooled_upper"]))[df["pooled_lower"].notna()].mean()
     established = df[df["model_tier"] == 1]
-    for col in ("forecast_units", "seasonal_naive"):
+    for col in ("forecast_units", "pooled", "seasonal_naive"):
         summary[f"tier1_{col}"] = wape(established[col], established["units"])
     return df, months, summary
 
@@ -123,7 +131,8 @@ def main():
         "|---|---|---|",
     ]
     lines += [f"| {n} | {w:.1%} | {b:+.1%} |" for n, w, b in scores]
-    lines += ["", f"80% interval coverage of the pipeline: {coverage:.0%} of product-months.", ""]
+    lines += ["", f"80% interval coverage of the pipeline: {coverage:.0%} of product-months. "
+              f"Pooled model: {summary['pooled_coverage']:.0%}.", ""]
 
     by_tier = (df[df["model_tier"].notna()].groupby("model_tier")
                .apply(lambda g: pd.Series({

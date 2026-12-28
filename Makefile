@@ -11,6 +11,7 @@ pipeline:
 	$(PY) data_prep.py
 	$(PY) size_allocation.py
 	$(PY) product_forecast.py
+	$(PY) pooled_forecast.py
 	$(PY) sku_allocation.py
 
 evaluate:
