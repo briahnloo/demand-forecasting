@@ -4,6 +4,12 @@ Monthly demand forecasts per product and per size for a direct-to-consumer appar
 
 Synthetic data has one advantage over the real thing. The generator knows the true expected demand behind every simulated order, so the evaluation can say how far each forecast sits from the best any model could do, and three bugs in the original pipeline surfaced that way.
 
+## The data is made up
+
+I can't share the company's real orders, so I wrote code that invents a store and trained the models on that. Every result here describes how the models did in a world I built. Real customers are messier, and real sales would probably make some of these numbers look worse, maybe by a lot. Use them to compare the models with each other. If someone wanted to order actual inventory with this, I'd test it on their own sales history first.
+
+Made-up data does have one advantage. I know the true demand behind every simulated sale, including the sales that never happened because a product ran out, so each model can be graded against the right answer. No real store can do that.
+
 ## Pipeline
 
 | Step | Script | Output |
