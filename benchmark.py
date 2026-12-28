@@ -23,15 +23,16 @@ import pandas as pd
 import evaluate
 
 DOCS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs")
-STEPS = ["data_prep.py", "product_forecast.py"]
+STEPS = ["data_prep.py", "product_forecast.py", "pooled_forecast.py"]
 
 LABELS = {
-    "forecast_units": "Pipeline",
+    "pooled": "Pooled LightGBM",
+    "forecast_units": "Prophet pipeline",
     "seasonal_naive": "Seasonal naive",
     "trailing_mean": "Trailing 3-month mean",
     "expected_units": "Oracle (noise floor)",
 }
-COLORS = {"forecast_units": "#257de0", "seasonal_naive": "#f47230", "trailing_mean": "#00b894"}
+COLORS = {"pooled": "#191970", "forecast_units": "#257de0", "seasonal_naive": "#f47230", "trailing_mean": "#00b894"}
 
 
 def run(script, *args):
@@ -40,15 +41,15 @@ def run(script, *args):
 
 
 def plot(results, path):
-    cols = ["forecast_units", "seasonal_naive", "trailing_mean"]
+    cols = ["pooled", "forecast_units", "seasonal_naive", "trailing_mean"]
     fig, ax = plt.subplots(figsize=(9, 4.2), dpi=150)
-    width = 0.26
+    width = 0.2
     x = range(len(results))
     for i, col in enumerate(cols):
-        ax.bar([p + (i - 1) * width for p in x], results[col] * 100, width - 0.02,
+        ax.bar([p + (i - 1.5) * width for p in x], results[col] * 100, width - 0.02,
                color=COLORS[col], label=LABELS[col], zorder=2)
     for p, v in zip(x, results["expected_units"] * 100):
-        ax.plot([p - 1.5 * width, p + 1.5 * width], [v, v], color="#191919", lw=2, zorder=3)
+        ax.plot([p - 2 * width, p + 2 * width], [v, v], color="#191919", lw=2, zorder=3)
     ax.plot([], [], color="#191919", lw=2, label=LABELS["expected_units"])
 
     ax.set_xticks(list(x), [f"seed {s}" for s in results["seed"]])
@@ -60,7 +61,8 @@ def plot(results, path):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color("#cccccc")
     ax.tick_params(colors="#666666", length=0)
-    ax.legend(frameon=False, ncol=4, loc="upper left", bbox_to_anchor=(0, -0.1), fontsize=9)
+    ax.legend(frameon=False, ncol=5, loc="upper left", bbox_to_anchor=(-0.01, -0.1), fontsize=8,
+              columnspacing=1.2, handlelength=1.4)
     fig.tight_layout()
     fig.savefig(path, facecolor="white")
     plt.close(fig)
@@ -78,16 +80,18 @@ def main():
             run(step)
         _, _, summary = evaluate.score()
         rows.append({"seed": seed, **summary})
-        print(f"seed {seed}: pipeline {summary['forecast_units']:.1%}, "
+        print(f"seed {seed}: pooled {summary['pooled']:.1%}, Prophet {summary['forecast_units']:.1%}, "
               f"seasonal naive {summary['seasonal_naive']:.1%}")
 
     results = pd.DataFrame(rows)
     os.makedirs(DOCS_DIR, exist_ok=True)
     plot(results, os.path.join(DOCS_DIR, "benchmark.png"))
 
-    cols = list(LABELS) + ["coverage", "tier1_forecast_units", "tier1_seasonal_naive"]
+    cols = list(LABELS) + ["coverage", "pooled_coverage", "tier1_forecast_units", "tier1_pooled",
+                           "tier1_seasonal_naive"]
     header = ("| Seed | " + " | ".join(LABELS.values())
-              + " | 80% interval coverage | Tier 1: pipeline | Tier 1: seasonal naive |")
+              + " | 80% coverage: Prophet | 80% coverage: pooled | Tier 1: Prophet | Tier 1: pooled"
+              + " | Tier 1: seasonal naive |")
     lines = [header, "|---" * (len(cols) + 1) + "|"]
     for r in results.itertuples(index=False):
         d = r._asdict()
