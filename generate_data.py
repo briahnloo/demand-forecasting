@@ -72,11 +72,14 @@ def build_catalog(rng, start, end, n_products):
     cats = list(CATEGORIES)
     weights = np.array([0.24, 0.20, 0.10, 0.12, 0.08, 0.08, 0.10, 0.08])
     products, used = [], set()
+    max_names = len(ADJECTIVES) * len(COLORS) * len(NOUNS)
     while len(products) < n_products:
         cat = rng.choice(cats, p=weights / weights.sum())
         handle = f"{rng.choice(ADJECTIVES)}-{rng.choice(COLORS)}-{NOUNS[cat]}"
         if handle in used:
-            continue
+            if n_products <= max_names // 2:
+                continue
+            handle = f"{handle}-{len(products)}"   # large catalogs run out of plain names
         used.add(handle)
         prefix, price, base, sizes = CATEGORIES[cat]
         # Most products are long-running; some launch late so every forecast tier appears
