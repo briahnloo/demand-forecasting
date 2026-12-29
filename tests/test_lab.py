@@ -5,7 +5,7 @@ import dataclasses
 import numpy as np
 import pytest
 
-from lab import structure
+from lab import promo, structure
 from lab.forecast import PooledForecaster
 from lab.reorder import Costs, forecast_policy, perfect_policy, play
 from lab.simulator import Market, Observed, Scenario, buyer_rule
@@ -80,3 +80,9 @@ def test_perfect_knowledge_is_the_cheapest_policy(history):
     learned = play(history, forecast_policy(model, costs), costs)["cost"]
     buyer = play(history, buyer_rule, costs)["cost"]
     assert perfect < learned < buyer
+
+
+def test_promotion_lift_needs_both_corrections(history):
+    obs, truth = history.observed(), promo.true_lift(history)
+    assert promo.raw_ratio(obs) < truth - 0.2
+    assert promo.adjusted(obs, "recover") == pytest.approx(truth, abs=0.12)
