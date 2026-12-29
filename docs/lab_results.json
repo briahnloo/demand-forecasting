@@ -1,0 +1,745 @@
+{
+ "stockouts": [
+  {
+   "market": "matched",
+   "buyer_multiplier": 1.0,
+   "sold_out": 0.4888393178386607,
+   "trust": -0.3795849193464715,
+   "skip": -0.22023992093554423,
+   "recover": -0.015567714449347883,
+   "recovered_share": 0.9589649705965715
+  },
+  {
+   "market": "matched",
+   "buyer_multiplier": 1.1,
+   "sold_out": 0.36597141714719866,
+   "trust": -0.2641288959730024,
+   "skip": -0.1703232998330461,
+   "recover": -0.01120919503560123,
+   "recovered_share": 0.9575704103567809
+  },
+  {
+   "market": "matched",
+   "buyer_multiplier": 1.3,
+   "sold_out": 0.19604856523299008,
+   "trust": -0.12373967085550214,
+   "skip": -0.09651074787451853,
+   "recover": 0.0010634238827437377,
+   "recovered_share": 1.0085326164607413
+  },
+  {
+   "market": "matched",
+   "buyer_multiplier": 1.6,
+   "sold_out": 0.07928596411222547,
+   "trust": -0.04730228065340051,
+   "skip": -0.041212795540969314,
+   "recover": -0.00018631335449030098,
+   "recovered_share": 0.9959392695698771
+  },
+  {
+   "market": "mismatched",
+   "buyer_multiplier": 1.0,
+   "sold_out": 0.4837958181401336,
+   "trust": -0.39921398358836196,
+   "skip": -0.2483247945445454,
+   "recover": -0.03549224221777401,
+   "recovered_share": 0.9110592870812638
+  },
+  {
+   "market": "mismatched",
+   "buyer_multiplier": 1.1,
+   "sold_out": 0.36846714984883605,
+   "trust": -0.2877053435017238,
+   "skip": -0.1971759152974117,
+   "recover": -0.00989324198204633,
+   "recovered_share": 0.9656252979105634
+  },
+  {
+   "market": "mismatched",
+   "buyer_multiplier": 1.3,
+   "sold_out": 0.20570701550717,
+   "trust": -0.14265349626158497,
+   "skip": -0.11511604283852898,
+   "recover": -0.007479820236778678,
+   "recovered_share": 0.9477048364542906
+  },
+  {
+   "market": "mismatched",
+   "buyer_multiplier": 1.6,
+   "sold_out": 0.08669875292503156,
+   "trust": -0.05644776884584054,
+   "skip": -0.05139680304832589,
+   "recover": -0.004195143463592991,
+   "recovered_share": 0.9257148475274274
+  }
+ ],
+ "forecasts": [
+  {
+   "market": "matched",
+   "model": "Trailing 8-week mean",
+   "wape_demand": 0.41532890835492803,
+   "bias": -0.05400509312323715,
+   "wape_sales": 0.41117506986703384
+  },
+  {
+   "market": "matched",
+   "model": "Same week last year",
+   "wape_demand": 0.5009010042819724,
+   "bias": -0.1061372764597388,
+   "wape_sales": 0.5178271931303559
+  },
+  {
+   "market": "matched",
+   "model": "Pooled LightGBM on raw sales",
+   "wape_demand": 0.35636105046519656,
+   "bias": -0.09123944735957347,
+   "wape_sales": 0.35778955743740576
+  },
+  {
+   "market": "matched",
+   "model": "Pooled LightGBM on recovered demand",
+   "wape_demand": 0.35299392125506635,
+   "bias": 0.0024284779106623776,
+   "wape_sales": 0.3808227991105631
+  },
+  {
+   "market": "matched",
+   "model": "Perfect knowledge",
+   "wape_demand": 0.33884518482461917,
+   "bias": -0.005991928771444817,
+   "wape_sales": 0.3708827428429717
+  },
+  {
+   "market": "mismatched",
+   "model": "Trailing 8-week mean",
+   "wape_demand": 0.44513734241084196,
+   "bias": -0.08459534786850652,
+   "wape_sales": 0.4366014616397628
+  },
+  {
+   "market": "mismatched",
+   "model": "Same week last year",
+   "wape_demand": 0.5773316721586493,
+   "bias": -0.13187558050329654,
+   "wape_sales": 0.6007882819337885
+  },
+  {
+   "market": "mismatched",
+   "model": "Pooled LightGBM on raw sales",
+   "wape_demand": 0.40402172355712596,
+   "bias": -0.12005191705460787,
+   "wape_sales": 0.39974605040366346
+  },
+  {
+   "market": "mismatched",
+   "model": "Pooled LightGBM on recovered demand",
+   "wape_demand": 0.39753285063944915,
+   "bias": -0.010706715558587954,
+   "wape_sales": 0.4232030440426377
+  },
+  {
+   "market": "mismatched",
+   "model": "Perfect knowledge",
+   "wape_demand": 0.3385943939189706,
+   "bias": -0.007540485421092876,
+   "wape_sales": 0.39500789211998094
+  }
+ ],
+ "reorders": [
+  {
+   "market": "matched",
+   "holding": 0.01,
+   "policy": "Original buyer rule",
+   "cost": 676422.1966666667,
+   "lost_margin": 498509.5833333333,
+   "holding_cost": 177912.6133333333,
+   "unmet_share": 0.09386000578149661,
+   "cost_by_seed": [
+    653262,
+    682290,
+    669407,
+    636282,
+    759232,
+    658061
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.01,
+   "policy": "LightGBM on raw sales",
+   "cost": 349426.8933333333,
+   "lost_margin": 162075.25,
+   "holding_cost": 187351.64333333334,
+   "unmet_share": 0.026596209635922494,
+   "cost_by_seed": [
+    328051,
+    348581,
+    348648,
+    337608,
+    386539,
+    347134
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.01,
+   "policy": "LightGBM on recovered demand",
+   "cost": 315635.1516666667,
+   "lost_margin": 83561.0,
+   "holding_cost": 232074.1516666667,
+   "unmet_share": 0.012583755030090562,
+   "cost_by_seed": [
+    313503,
+    310265,
+    315051,
+    309925,
+    340471,
+    304597
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.01,
+   "policy": "Perfect knowledge",
+   "cost": 278563.55333333334,
+   "lost_margin": 51495.166666666664,
+   "holding_cost": 227068.3866666667,
+   "unmet_share": 0.007648971022569186,
+   "cost_by_seed": [
+    277614,
+    272789,
+    279387,
+    277782,
+    303822,
+    259988
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.02,
+   "policy": "Original buyer rule",
+   "cost": 854334.8099999999,
+   "lost_margin": 498509.5833333333,
+   "holding_cost": 355825.2266666666,
+   "unmet_share": 0.09386000578149661,
+   "cost_by_seed": [
+    835793,
+    855626,
+    850814,
+    814115,
+    942626,
+    827036
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.02,
+   "policy": "LightGBM on raw sales",
+   "cost": 555313.5233333333,
+   "lost_margin": 239927.58333333334,
+   "holding_cost": 315385.94,
+   "unmet_share": 0.03924533187574197,
+   "cost_by_seed": [
+    532115,
+    555885,
+    552752,
+    540086,
+    606000,
+    545043
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.02,
+   "policy": "LightGBM on recovered demand",
+   "cost": 527511.3066666666,
+   "lost_margin": 130585.66666666667,
+   "holding_cost": 396925.63999999996,
+   "unmet_share": 0.019661267787306716,
+   "cost_by_seed": [
+    526616,
+    522511,
+    526620,
+    520316,
+    567196,
+    501808
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.02,
+   "policy": "Perfect knowledge",
+   "cost": 472268.35333333333,
+   "lost_margin": 87479.91666666667,
+   "holding_cost": 384788.4366666667,
+   "unmet_share": 0.013056835853483528,
+   "cost_by_seed": [
+    472539,
+    466375,
+    474317,
+    467664,
+    510712,
+    442003
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.04,
+   "policy": "Original buyer rule",
+   "cost": 1210160.0366666669,
+   "lost_margin": 498509.5833333333,
+   "holding_cost": 711650.4533333333,
+   "unmet_share": 0.09386000578149661,
+   "cost_by_seed": [
+    1200855,
+    1202297,
+    1213628,
+    1169781,
+    1309414,
+    1164986
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.04,
+   "policy": "LightGBM on raw sales",
+   "cost": 873382.8433333334,
+   "lost_margin": 363045.25,
+   "holding_cost": 510337.59333333344,
+   "unmet_share": 0.05926125613691872,
+   "cost_by_seed": [
+    852363,
+    868789,
+    877909,
+    850463,
+    942567,
+    848206
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.04,
+   "policy": "LightGBM on recovered demand",
+   "cost": 865854.5600000002,
+   "lost_margin": 208649.33333333334,
+   "holding_cost": 657205.2266666667,
+   "unmet_share": 0.031508086289722924,
+   "cost_by_seed": [
+    870480,
+    858605,
+    870878,
+    854188,
+    928053,
+    812923
+   ]
+  },
+  {
+   "market": "matched",
+   "holding": 0.04,
+   "policy": "Perfect knowledge",
+   "cost": 782176.0266666667,
+   "lost_margin": 153033.83333333334,
+   "holding_cost": 629142.1933333332,
+   "unmet_share": 0.0228999082104456,
+   "cost_by_seed": [
+    787049,
+    776276,
+    786215,
+    769214,
+    837200,
+    737102
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.01,
+   "policy": "Original buyer rule",
+   "cost": 861977.6833333332,
+   "lost_margin": 689543.3333333334,
+   "holding_cost": 172434.35,
+   "unmet_share": 0.12070549435636209,
+   "cost_by_seed": [
+    827182,
+    830970,
+    871351,
+    835950,
+    963604,
+    842810
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.01,
+   "policy": "LightGBM on raw sales",
+   "cost": 511317.68500000006,
+   "lost_margin": 271017.8333333333,
+   "holding_cost": 240299.85166666668,
+   "unmet_share": 0.04228882638361683,
+   "cost_by_seed": [
+    485361,
+    473641,
+    553543,
+    488717,
+    550105,
+    516539
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.01,
+   "policy": "LightGBM on recovered demand",
+   "cost": 445038.87000000005,
+   "lost_margin": 150340.5,
+   "holding_cost": 294698.37000000005,
+   "unmet_share": 0.022864086140295444,
+   "cost_by_seed": [
+    429885,
+    432816,
+    468244,
+    448213,
+    463842,
+    427232
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.01,
+   "policy": "Perfect knowledge",
+   "cost": 276643.0716666667,
+   "lost_margin": 49218.25,
+   "holding_cost": 227424.82166666668,
+   "unmet_share": 0.0075380465907109,
+   "cost_by_seed": [
+    283593,
+    263558,
+    272475,
+    286363,
+    296673,
+    257197
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.02,
+   "policy": "Original buyer rule",
+   "cost": 1034412.0333333333,
+   "lost_margin": 689543.3333333334,
+   "holding_cost": 344868.7,
+   "unmet_share": 0.12070549435636209,
+   "cost_by_seed": [
+    1002098,
+    999450,
+    1049929,
+    1006797,
+    1140776,
+    1007422
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.02,
+   "policy": "LightGBM on raw sales",
+   "cost": 787160.39,
+   "lost_margin": 388990.5833333333,
+   "holding_cost": 398169.8066666667,
+   "unmet_share": 0.060819411683101156,
+   "cost_by_seed": [
+    755804,
+    744826,
+    829571,
+    759548,
+    852199,
+    781014
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.02,
+   "policy": "LightGBM on recovered demand",
+   "cost": 723185.84,
+   "lost_margin": 222167.16666666666,
+   "holding_cost": 501018.67333333334,
+   "unmet_share": 0.033820332301745366,
+   "cost_by_seed": [
+    706952,
+    701940,
+    745847,
+    727860,
+    767232,
+    689283
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.02,
+   "policy": "Perfect knowledge",
+   "cost": 470465.86000000004,
+   "lost_margin": 85081.33333333333,
+   "holding_cost": 385384.5266666667,
+   "unmet_share": 0.012997155506343267,
+   "cost_by_seed": [
+    479474,
+    452974,
+    467599,
+    479451,
+    505621,
+    437676
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.04,
+   "policy": "Original buyer rule",
+   "cost": 1379280.7333333334,
+   "lost_margin": 689543.3333333334,
+   "holding_cost": 689737.4,
+   "unmet_share": 0.12070549435636209,
+   "cost_by_seed": [
+    1351932,
+    1336411,
+    1407086,
+    1348490,
+    1495119,
+    1336646
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.04,
+   "policy": "LightGBM on raw sales",
+   "cost": 1199101.0899999999,
+   "lost_margin": 571589.9166666666,
+   "holding_cost": 627511.1733333332,
+   "unmet_share": 0.08952234664778047,
+   "cost_by_seed": [
+    1165948,
+    1152128,
+    1240272,
+    1170642,
+    1297563,
+    1168053
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.04,
+   "policy": "LightGBM on recovered demand",
+   "cost": 1154936.9433333334,
+   "lost_margin": 330335.25,
+   "holding_cost": 824601.6933333334,
+   "unmet_share": 0.050458642432207344,
+   "cost_by_seed": [
+    1136829,
+    1118216,
+    1177236,
+    1163687,
+    1230446,
+    1103208
+   ]
+  },
+  {
+   "market": "mismatched",
+   "holding": 0.04,
+   "policy": "Perfect knowledge",
+   "cost": 779801.6766666666,
+   "lost_margin": 149685.41666666666,
+   "holding_cost": 630116.2599999999,
+   "unmet_share": 0.022686479300350507,
+   "cost_by_seed": [
+    791878,
+    754240,
+    780734,
+    787125,
+    836518,
+    728315
+   ]
+  }
+ ],
+ "promotions": [
+  {
+   "market": "matched",
+   "method": "Promoted weeks vs. all others",
+   "estimate": 1.2192725618261204,
+   "truth": 1.6169076162865572,
+   "abs_error": 0.3976350544604368
+  },
+  {
+   "market": "matched",
+   "method": "Promoted week vs. the four before",
+   "estimate": 1.438195917546839,
+   "truth": 1.6169076162865572,
+   "abs_error": 0.1787116987397179
+  },
+  {
+   "market": "matched",
+   "method": "Adjusted for product and season",
+   "estimate": 1.467389000705295,
+   "truth": 1.6169076162865572,
+   "abs_error": 0.14951861558126225
+  },
+  {
+   "market": "matched",
+   "method": "Adjusted, plus sold-out weeks",
+   "estimate": 1.6149396376368248,
+   "truth": 1.6169076162865572,
+   "abs_error": 0.017607059416456166
+  },
+  {
+   "market": "matched",
+   "method": "Random promotions, simple comparison",
+   "estimate": 1.4378175582660955,
+   "truth": 1.616091632249634,
+   "abs_error": 0.17827407398353853
+  },
+  {
+   "market": "matched",
+   "method": "Random promotions, plus sold-out weeks",
+   "estimate": 1.620158426714714,
+   "truth": 1.616091632249634,
+   "abs_error": 0.013686359779424487
+  },
+  {
+   "market": "mismatched",
+   "method": "Promoted weeks vs. all others",
+   "estimate": 1.2165925768098609,
+   "truth": 1.6159261064669386,
+   "abs_error": 0.39933352965707786
+  },
+  {
+   "market": "mismatched",
+   "method": "Promoted week vs. the four before",
+   "estimate": 1.4256252940628709,
+   "truth": 1.6159261064669386,
+   "abs_error": 0.1903008124040678
+  },
+  {
+   "market": "mismatched",
+   "method": "Adjusted for product and season",
+   "estimate": 1.4430635594936747,
+   "truth": 1.6159261064669386,
+   "abs_error": 0.1728625469732642
+  },
+  {
+   "market": "mismatched",
+   "method": "Adjusted, plus sold-out weeks",
+   "estimate": 1.5951973656322214,
+   "truth": 1.6159261064669386,
+   "abs_error": 0.021010720522801396
+  },
+  {
+   "market": "mismatched",
+   "method": "Random promotions, simple comparison",
+   "estimate": 1.421987694778488,
+   "truth": 1.6153112948144015,
+   "abs_error": 0.19332360003591367
+  },
+  {
+   "market": "mismatched",
+   "method": "Random promotions, plus sold-out weeks",
+   "estimate": 1.602178325993066,
+   "truth": 1.6153112948144015,
+   "abs_error": 0.013132968821335448
+  }
+ ],
+ "product_tests": [
+  {
+   "weeks": 1,
+   "plain_power": 0.32583333333333336,
+   "plain_false_alarm": 0.042166666666666665,
+   "cuped_power": 0.6190000000000001,
+   "cuped_false_alarm": 0.051833333333333335
+  },
+  {
+   "weeks": 2,
+   "plain_power": 0.414,
+   "plain_false_alarm": 0.04933333333333333,
+   "cuped_power": 0.8864999999999998,
+   "cuped_false_alarm": 0.04883333333333334
+  },
+  {
+   "weeks": 4,
+   "plain_power": 0.4833333333333334,
+   "plain_false_alarm": 0.0535,
+   "cuped_power": 0.992,
+   "cuped_false_alarm": 0.050333333333333334
+  },
+  {
+   "weeks": 8,
+   "plain_power": 0.4771666666666667,
+   "plain_false_alarm": 0.05416666666666666,
+   "cuped_power": 0.9560000000000001,
+   "cuped_false_alarm": 0.05416666666666667
+  }
+ ],
+ "drift": [
+  {
+   "break": "none",
+   "detector": "Single-week error",
+   "false_alarm_rate": 0.18333333333333332
+  },
+  {
+   "break": "none",
+   "detector": "CUSUM on forecast errors",
+   "false_alarm_rate": 0.1
+  },
+  {
+   "break": "none",
+   "detector": "PSI on raw sales",
+   "false_alarm_rate": 0.08333333333333333
+  },
+  {
+   "break": "One category falls 25% overnight",
+   "detector": "Single-week error",
+   "caught": 0.3333333333333333,
+   "median_weeks": 5.0
+  },
+  {
+   "break": "One category falls 25% overnight",
+   "detector": "CUSUM on forecast errors",
+   "caught": 1.0,
+   "median_weeks": 9.0
+  },
+  {
+   "break": "One category falls 25% overnight",
+   "detector": "PSI on raw sales",
+   "caught": 0.5,
+   "median_weeks": 17.0
+  },
+  {
+   "break": "One category fades 3% a week",
+   "detector": "Single-week error",
+   "caught": 0.9,
+   "median_weeks": 14.0
+  },
+  {
+   "break": "One category fades 3% a week",
+   "detector": "CUSUM on forecast errors",
+   "caught": 1.0,
+   "median_weeks": 13.0
+  },
+  {
+   "break": "One category fades 3% a week",
+   "detector": "PSI on raw sales",
+   "caught": 0.9,
+   "median_weeks": 17.0
+  },
+  {
+   "break": "20% of sales records go missing",
+   "detector": "Single-week error",
+   "caught": 0.8333333333333334,
+   "median_weeks": 3.0
+  },
+  {
+   "break": "20% of sales records go missing",
+   "detector": "CUSUM on forecast errors",
+   "caught": 1.0,
+   "median_weeks": 7.0
+  },
+  {
+   "break": "20% of sales records go missing",
+   "detector": "PSI on raw sales",
+   "caught": 1.0,
+   "median_weeks": 11.0
+  }
+ ]
+}
