@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 
 import product_forecast as pf
@@ -21,3 +22,10 @@ def test_series_starts_at_first_sale():
     series = pf.prepare_prophet_data("a", df, "2024-01-01", "2025-06-01")
     assert series["ds"].min() == pd.Timestamp("2025-03-01")
     assert series["y"].tolist() == [5, 0, 7, 0]
+
+
+def test_the_same_history_gets_the_same_interval():
+    history = pd.DataFrame({"ds": pd.date_range("2023-01-01", periods=24, freq="MS"), "y": np.arange(24) % 12 + 5.0})
+    model = pf.train_prophet_model(history, 1, 24)
+    first, second = (pf.generate_forecast(model, 3) for _ in range(2))
+    pd.testing.assert_frame_equal(first, second)

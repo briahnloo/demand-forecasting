@@ -291,7 +291,9 @@ def generate_forecast(model, periods):
     # Create future dataframe
     future = model.make_future_dataframe(periods=periods, freq="MS")
 
-    # Generate forecast
+    # Prophet simulates its intervals with numpy's global generator, so without a
+    # fixed seed the same history gets a slightly different range on every run
+    np.random.seed(0)
     with suppress_stdout():
         forecast = model.predict(future)
 
