@@ -13,12 +13,14 @@ Usage:
 """
 
 import os
+import sys
 from collections import defaultdict
 from datetime import datetime
 
 import config
 import numpy as np
 import pandas as pd
+import validate
 
 # =============================================================================
 # SKU TRANSFORMATION FUNCTIONS
@@ -187,6 +189,11 @@ def load_orders():
     """
     print("Loading orders data...")
     orders = pd.read_csv(config.ORDERS_FILE, low_memory=False)
+    orders, quarantined = validate.check_orders(orders)
+    os.makedirs(os.path.dirname(config.QUARANTINE_FILE), exist_ok=True)
+    quarantined.to_csv(config.QUARANTINE_FILE, index=False)
+    for reason, count in quarantined["reason"].value_counts().items():
+        print(f"  Quarantined {count:,} rows: {reason}")
 
     # Parse dates
     # Shopify writes timestamps in the store's time zone ("2025-09-30 21:14:05 -0700").
@@ -224,7 +231,7 @@ def load_inventory():
         DataFrame with product information
     """
     print("Loading inventory data...")
-    inventory = pd.read_csv(config.INVENTORY_FILE, low_memory=False)
+    inventory = validate.check_inventory(pd.read_csv(config.INVENTORY_FILE, low_memory=False))
 
     print(f"  Loaded {len(inventory):,} SKU variants")
     print(f"  Unique products (Handles): {inventory['Handle'].nunique()}")
@@ -745,4 +752,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (validate.InputError, FileNotFoundError) as error:
+        sys.exit(f"Input problem: {error}")

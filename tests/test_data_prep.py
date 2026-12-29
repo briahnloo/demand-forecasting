@@ -41,6 +41,7 @@ def test_load_orders_keeps_local_date(tmp_path, monkeypatch):
         "Lineitem sku": ["SHIR-AB12-M"],
     }).to_csv(path, index=False)
     monkeypatch.setattr(data_prep.config, "ORDERS_FILE", str(path))
+    monkeypatch.setattr(data_prep.config, "QUARANTINE_FILE", str(tmp_path / "out" / "quarantined.csv"))
     orders = data_prep.load_orders()
     assert str(orders["date"].iloc[0]) == "2025-09-30"
 

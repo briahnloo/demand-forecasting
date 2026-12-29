@@ -26,6 +26,7 @@ INVENTORY_FILE = os.path.join(DATA_DIR, "inventory_export.csv")
 SKU_MAPPING_FILE = os.path.join(OUTPUT_DIR, "sku_product_mapping.csv")
 DAILY_SALES_FILE = os.path.join(OUTPUT_DIR, "daily_sales.csv")
 MONTHLY_SALES_FILE = os.path.join(OUTPUT_DIR, "monthly_product_sales.csv")
+QUARANTINE_FILE = os.path.join(OUTPUT_DIR, "quarantined_orders.csv")
 DATA_QUALITY_FILE = os.path.join(OUTPUT_DIR, "data_quality_report.md")
 
 
