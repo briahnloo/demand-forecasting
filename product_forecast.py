@@ -21,20 +21,18 @@ Usage:
 import logging
 import os
 import sys
-import warnings
 from datetime import datetime
 
 import numpy as np
 import pandas as pd
 from dateutil.relativedelta import relativedelta
-
-# Suppress warnings and verbose logging
-warnings.filterwarnings("ignore")
-logging.getLogger("cmdstanpy").setLevel(logging.WARNING)
-logging.getLogger("prophet").setLevel(logging.WARNING)
+from prophet import Prophet
 
 import config
-from prophet import Prophet
+
+# Prophet logs every fit
+logging.getLogger("cmdstanpy").setLevel(logging.WARNING)
+logging.getLogger("prophet").setLevel(logging.WARNING)
 
 # Try to import visualization libraries
 try:
@@ -440,7 +438,7 @@ def create_product_forecast_plot(product_handle, df, forecast, model, output_dir
     if not HAS_VISUALIZATION:
         return
 
-    fig, ax = plt.subplots(figsize=(12, 6))
+    _fig, ax = plt.subplots(figsize=(12, 6))
 
     # Get fitted values for historical period
     with suppress_stdout():
@@ -500,7 +498,7 @@ def create_summary_visualization(results_df, output_dir):
     if not HAS_VISUALIZATION:
         return
 
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    _fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
     # 1. Forecast by tier
     ax = axes[0, 0]
@@ -708,9 +706,9 @@ model configurations for each tier.
 
     # Tier 4 products
     if len(tiers[4]) > 0:
-        report += f"\n### Tier 4 Products (No Forecast Available)\n\n"
+        report += "\n### Tier 4 Products (No Forecast Available)\n\n"
         report += "These products have no sales data and require manual review:\n"
-        for product, category, months, units in tiers[4][:10]:
+        for product, category, _months, _units in tiers[4][:10]:
             report += f"- {product} ({category})\n"
 
     report += """
@@ -827,7 +825,7 @@ def run_all_forecasts():
 
     # Tier 2 products (simple Prophet)
     print(f"\nTraining Tier 2 models ({len(tiers[2])} products)...")
-    for i, (product, category, months, units) in enumerate(tiers[2]):
+    for i, (product, category, months, _units) in enumerate(tiers[2]):
         if (i + 1) % 10 == 0 or i == len(tiers[2]) - 1:
             print(f"  Progress: {i+1}/{len(tiers[2])}")
 
@@ -858,7 +856,7 @@ def run_all_forecasts():
 
     # Tier 3 products (category average fallback)
     print(f"\nGenerating Tier 3 fallback forecasts ({len(tiers[3])} products)...")
-    for product, category, months, units in tiers[3]:
+    for product, category, months, _units in tiers[3]:
         forecast = generate_tier3_forecast(
             product, category, monthly_df, FORECAST_MONTHS, max_date
         )

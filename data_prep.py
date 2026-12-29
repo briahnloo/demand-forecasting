@@ -14,12 +14,11 @@ Usage:
 
 import os
 import sys
-from collections import defaultdict
 from datetime import datetime
 
-import config
-import numpy as np
 import pandas as pd
+
+import config
 import validate
 
 # =============================================================================
@@ -167,7 +166,7 @@ def extract_parent_sku(sku):
 
     # Check if last part is a size
     all_size_codes = set(config.VALID_SIZES)
-    all_size_codes.update(s.upper() for s in config.SIZE_NORMALIZATION.keys())
+    all_size_codes.update(s.upper() for s in config.SIZE_NORMALIZATION)
 
     if last_part in all_size_codes and len(parts) > 1:
         return "-".join(parts[:-1])
@@ -362,7 +361,7 @@ def create_sku_product_mapping(orders, inventory):
     }
 
     # Print stats
-    print(f"\n  Mapping Statistics:")
+    print("\n  Mapping Statistics:")
     print(f"    Total SKUs mapped: {len(mapping_df)}")
     print(f"    Matched to inventory: {stats['matched_inventory']}")
     print(f"    Unmatched (derived): {stats['unmatched_inventory']}")
@@ -609,7 +608,7 @@ Products need {config.MIN_MONTHS_FOR_FORECAST}+ months of sales history to be fo
     for cat, count in category_dist.items():
         report += f"| {cat} | {count} | {count/total_skus*100:.1f}% |\n"
 
-    report += f"""
+    report += """
 ---
 
 ## 4. Size Distribution

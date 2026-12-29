@@ -18,19 +18,15 @@ Usage:
 """
 
 import os
-import warnings
 from datetime import datetime
 
 import numpy as np
 import pandas as pd
 
-warnings.filterwarnings("ignore")
-
 import config
 
 # Try to import visualization libraries
 try:
-    import matplotlib.patches as mpatches
     import matplotlib.pyplot as plt
     import seaborn as sns
 
@@ -145,7 +141,7 @@ def get_category_ratios(category, category_ratios_df=None):
     if len(cat_data) == 0:
         return {}
 
-    return dict(zip(cat_data["size"], cat_data["pct_of_category"]))
+    return dict(zip(cat_data["size"], cat_data["pct_of_category"], strict=True))
 
 
 # =============================================================================
@@ -213,7 +209,7 @@ def get_product_ratios(product_handle, product_ratios_df=None):
     if len(prod_data) == 0:
         return {}
 
-    return dict(zip(prod_data["size"], prod_data["pct_of_product"]))
+    return dict(zip(prod_data["size"], prod_data["pct_of_product"], strict=True))
 
 
 # =============================================================================
@@ -270,7 +266,7 @@ def get_blended_ratios(
 
     # Get sample size
     sample_size = prod_data["sample_size"].iloc[0]
-    product_ratios = dict(zip(prod_data["size"], prod_data["pct_of_product"]))
+    product_ratios = dict(zip(prod_data["size"], prod_data["pct_of_product"], strict=True))
 
     # Determine blending weights
     if sample_size >= HIGH_CONFIDENCE_THRESHOLD:
@@ -483,7 +479,7 @@ def create_visualizations(category_ratios_df, product_ratios_df, sales_df):
 
 def create_category_distribution_chart(category_ratios_df):
     """Create stacked bar chart of size distribution by category."""
-    fig, ax = plt.subplots(figsize=(12, 6))
+    _fig, ax = plt.subplots(figsize=(12, 6))
 
     # Pivot data for stacking
     pivot = category_ratios_df.pivot(
@@ -551,7 +547,7 @@ def create_product_comparison_chart(product_ratios_df, category_ratios_df):
         product_ratios_df.groupby("product_handle")["sample_size"].first().nlargest(10)
     )
 
-    fig, axes = plt.subplots(2, 5, figsize=(18, 8))
+    _fig, axes = plt.subplots(2, 5, figsize=(18, 8))
     axes = axes.flatten()
 
     for idx, (product, sample_size) in enumerate(top_products.items()):
@@ -658,7 +654,7 @@ def create_size_heatmap(product_ratios_df):
         )
         pivot = pivot.loc[pivot.index.isin(top_products)]
 
-    fig, ax = plt.subplots(figsize=(10, max(8, len(pivot) * 0.3)))
+    _fig, ax = plt.subplots(figsize=(10, max(8, len(pivot) * 0.3)))
 
     sns.heatmap(
         pivot.fillna(0),
@@ -697,11 +693,8 @@ def create_category_pie_charts(category_ratios_df):
     n_cols = min(3, n_cats)
     n_rows = (n_cats + n_cols - 1) // n_cols
 
-    fig, axes = plt.subplots(n_rows, n_cols, figsize=(5 * n_cols, 5 * n_rows))
-    if n_cats == 1:
-        axes = [axes]
-    else:
-        axes = axes.flatten()
+    _fig, axes = plt.subplots(n_rows, n_cols, figsize=(5 * n_cols, 5 * n_rows))
+    axes = [axes] if n_cats == 1 else axes.flatten()
 
     colors = plt.cm.viridis(np.linspace(0.2, 0.8, 10))
 
@@ -712,7 +705,7 @@ def create_category_pie_charts(category_ratios_df):
             "size", key=lambda x: x.map(config.SIZE_ORDER).fillna(999)
         )
 
-        wedges, texts, autotexts = ax.pie(
+        _wedges, _texts, _autotexts = ax.pie(
             cat_data["pct_of_category"],
             labels=cat_data["size"],
             autopct=lambda x: f"{x:.1f}%" if x > 5 else "",
@@ -892,11 +885,10 @@ This balances product-specific insights with category-level stability.
     # Verify category ratios sum to 1
     cat_sums = category_ratios_df.groupby("category")["pct_of_category"].sum()
     report += "**Category Ratios:**\n"
-    all_valid = True
     for cat, total in cat_sums.items():
         status = "PASS" if abs(total - 1.0) < 0.001 else "FAIL"
         if status == "FAIL":
-            all_valid = False
+            pass
         report += f"- {cat}: {total:.6f} ({status})\n"
 
     # Verify product ratios sum to 1
@@ -906,10 +898,10 @@ This balances product-specific insights with category-level stability.
     for prod, total in sample_products.items():
         status = "PASS" if abs(total - 1.0) < 0.001 else "FAIL"
         if status == "FAIL":
-            all_valid = False
+            pass
         report += f"- {prod[:40]}: {total:.6f} ({status})\n"
 
-    report += f"""
+    report += """
 ---
 
 ## 6. Output Files
@@ -932,13 +924,13 @@ from size_allocation import get_blended_ratios
 
 # Get ratios for a product
 ratios = get_blended_ratios('core-heavyweight-hoodie', 'HOODIE')
-# Returns: {{'S': 0.12, 'M': 0.28, 'L': 0.33, 'XL': 0.20, 'XXL': 0.07}}
+# Returns: {'S': 0.12, 'M': 0.28, 'L': 0.33, 'XL': 0.20, 'XXL': 0.07}
 
 # Allocate product forecast to SKUs
 product_forecast = 100  # units
 for size, ratio in ratios.items():
     sku_forecast = product_forecast * ratio
-    print(f"{{size}}: {{sku_forecast:.0f}} units")
+    print(f"{size}: {sku_forecast:.0f} units")
 ```
 
 ---
@@ -968,7 +960,7 @@ def main():
     # Load data
     print("\nLoading data...")
     sales_df = load_sales_data()
-    sku_mapping = load_sku_mapping()
+    load_sku_mapping()
 
     print(f"  Sales records: {len(sales_df):,}")
     print(f"  Records with size: {sales_df['size'].notna().sum():,}")

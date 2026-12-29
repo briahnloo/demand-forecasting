@@ -15,13 +15,9 @@ Usage:
 """
 
 import os
-import warnings
 from datetime import datetime
 
-import numpy as np
 import pandas as pd
-
-warnings.filterwarnings("ignore")
 
 import config
 
@@ -105,7 +101,7 @@ def get_category_ratios_dict(category, category_ratios_df):
     cat_data = category_ratios_df[category_ratios_df["category"] == category]
     if len(cat_data) == 0:
         return {}
-    return dict(zip(cat_data["size"], cat_data["pct_of_category"]))
+    return dict(zip(cat_data["size"], cat_data["pct_of_category"], strict=True))
 
 
 def get_product_ratios_dict(product_handle, product_ratios_df):
@@ -124,7 +120,7 @@ def get_product_ratios_dict(product_handle, product_ratios_df):
         return {}, 0
 
     sample_size = prod_data["sample_size"].iloc[0]
-    ratios = dict(zip(prod_data["size"], prod_data["pct_of_product"]))
+    ratios = dict(zip(prod_data["size"], prod_data["pct_of_product"], strict=True))
     return ratios, sample_size
 
 
@@ -244,7 +240,7 @@ def smart_round(allocations, target_total):
         dict: {size: int_allocation} summing to target_total
     """
     if not allocations or target_total <= 0:
-        return {k: 0 for k in allocations}
+        return dict.fromkeys(allocations, 0)
 
     # Floor all values first
     floored = {k: int(v) for k, v in allocations.items()}
@@ -372,7 +368,7 @@ def allocate_product_to_skus(
         return allocations
 
     # Map sizes to SKUs
-    size_to_sku = dict(zip(product_skus["size"], product_skus["sku"]))
+    size_to_sku = dict(zip(product_skus["size"], product_skus["sku"], strict=True))
     available_sizes = set(product_skus["size"])
 
     # Filter ratios to only sizes that have SKUs
@@ -416,7 +412,7 @@ def allocate_product_to_skus(
 
     # Build allocation records
     allocations = []
-    for size in filtered_ratios.keys():
+    for size in filtered_ratios:
         sku = size_to_sku.get(size, f"UNKNOWN-{product_handle}-{size}".upper())
 
         # Determine if this SKU had historical sales
@@ -640,12 +636,12 @@ The allocation uses a blending strategy based on sample size confidence.
     report += f"\n**Total:** {next_month_data['forecast_units'].sum():,} units\n"
 
     # Top SKUs
-    report += """
+    report += f"""
 ---
 
-## 5. Top 20 SKUs by Forecast ({})
+## 5. Top 20 SKUs by Forecast ({next_month})
 
-""".format(next_month)
+"""
 
     top_skus = next_month_data.nlargest(20, "forecast_units")
     report += "| SKU | Product | Size | Forecast | Lower | Upper | Source |\n"
@@ -758,7 +754,7 @@ def create_allocation_visualizations(sku_forecasts_df, output_dir):
     next_month = sku_forecasts_df["forecast_month"].min()
     next_month_data = sku_forecasts_df[sku_forecasts_df["forecast_month"] == next_month]
 
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    _fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
     # 1. Forecast by category
     ax = axes[0, 0]
