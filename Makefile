@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: all data pipeline evaluate benchmark test clean
+.PHONY: all data pipeline evaluate benchmark lab test clean
 
 all: data pipeline evaluate
 
@@ -19,6 +19,9 @@ evaluate:
 
 benchmark:
 	$(PY) benchmark.py
+
+lab:
+	$(PY) -m lab.run
 
 test:
 	$(PY) -m pytest -q
