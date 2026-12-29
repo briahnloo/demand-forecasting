@@ -48,7 +48,7 @@ def plot(results, path):
     for i, col in enumerate(cols):
         ax.bar([p + (i - 1.5) * width for p in x], results[col] * 100, width - 0.02,
                color=COLORS[col], label=LABELS[col], zorder=2)
-    for p, v in zip(x, results["expected_units"] * 100):
+    for p, v in zip(x, results["expected_units"] * 100, strict=True):
         ax.plot([p - 2 * width, p + 2 * width], [v, v], color="#191919", lw=2, zorder=3)
     ax.plot([], [], color="#191919", lw=2, label=LABELS["expected_units"])
 
@@ -87,8 +87,7 @@ def main():
     os.makedirs(DOCS_DIR, exist_ok=True)
     plot(results, os.path.join(DOCS_DIR, "benchmark.png"))
 
-    cols = list(LABELS) + ["coverage", "pooled_coverage", "tier1_forecast_units", "tier1_pooled",
-                           "tier1_seasonal_naive"]
+    cols = [*list(LABELS), "coverage", "pooled_coverage", "tier1_forecast_units", "tier1_pooled", "tier1_seasonal_naive"]
     header = ("| Seed | " + " | ".join(LABELS.values())
               + " | 80% coverage: Prophet | 80% coverage: pooled | Tier 1: Prophet | Tier 1: pooled"
               + " | Tier 1: seasonal naive |")

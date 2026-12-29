@@ -135,7 +135,7 @@ def simulate(products, months, rng):
             w = np.where(days.dayofweek >= 5, 1.3, 1.0)
             daily_mu = mu * w / w.sum()
             units = rng.poisson(daily_mu)
-            for day, n in zip(days, units):
+            for day, n in zip(days, units, strict=True):
                 for _ in range(n):
                     size = rng.choice(p["sizes"], p=p["size_shares"])
                     lines.append((day, p, size))
@@ -150,7 +150,7 @@ def to_orders(lines, rng, sku_tracking_start):
     while i < len(lines):
         k = int(rng.choice([1, 1, 1, 2, 2, 3]))  # line items per order
         day = lines[i][0]
-        batch = [l for l in lines[i:i + k] if l[0] == day] or [lines[i]]
+        batch = [line for line in lines[i:i + k] if line[0] == day] or [lines[i]]
         i += len(batch)
         created = day + pd.Timedelta(seconds=int(rng.integers(0, 86400)))
         status = "refunded" if rng.random() < 0.02 else "paid"

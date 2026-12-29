@@ -40,7 +40,7 @@ def load_truth(sku_mapping):
     """True expected demand, keyed by the pipeline's product handle."""
     truth = pd.read_csv(os.path.join(config.DATA_DIR, "true_monthly_demand.csv"))
     root_to_handle = {}
-    for sku, handle in zip(sku_mapping["sku"], sku_mapping["product_handle"]):
+    for sku, handle in zip(sku_mapping["sku"], sku_mapping["product_handle"], strict=True):
         root_to_handle[sku.rsplit("-", 1)[0]] = handle
     truth["product_handle"] = truth["sku_root"].map(root_to_handle)
     return truth.dropna(subset=["product_handle"])[["year_month", "product_handle", "expected_units"]]
