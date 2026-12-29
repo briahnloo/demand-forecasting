@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from lab import structure
+from lab.forecast import PooledForecaster
 from lab.simulator import Market, Observed, Scenario, buyer_rule
 
 
@@ -43,6 +44,15 @@ def test_order_arrives_after_the_lead_time():
 def test_models_only_receive_what_a_store_would_know():
     names = {f.name for f in dataclasses.fields(Observed)}
     assert names == {"sales", "opening_stock", "promo_plan", "category", "launch"}
+
+
+def test_forecast_ignores_the_answer_key(history):
+    before = PooledForecaster().fit(history.observed()).predict(history.observed())
+    kept = history.demand, history.expected
+    history.demand, history.expected = kept[0] * 0, kept[1] * 0
+    after = PooledForecaster().fit(history.observed()).predict(history.observed())
+    history.demand, history.expected = kept
+    assert np.array_equal(before, after)
 
 
 def test_expected_demand_given_a_sellout_matches_simulation():
