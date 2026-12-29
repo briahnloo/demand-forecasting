@@ -15,8 +15,8 @@ import os
 # =============================================================================
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-OUTPUT_DIR = os.path.join(BASE_DIR, "outputs")
+DATA_DIR = os.environ.get("DEMAND_DATA_DIR", os.path.join(BASE_DIR, "data"))
+OUTPUT_DIR = os.environ.get("DEMAND_OUTPUT_DIR", os.path.join(BASE_DIR, "outputs"))
 
 # Input files: Shopify-format exports (generate_data.py writes synthetic ones)
 ORDERS_FILE = os.path.join(DATA_DIR, "orders_export.csv")

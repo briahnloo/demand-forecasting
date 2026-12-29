@@ -66,7 +66,7 @@ FORECAST_MONTHS = 3
 # Output paths
 FORECASTS_FILE = os.path.join(config.OUTPUT_DIR, "product_forecasts.csv")
 DIAGNOSTICS_FILE = os.path.join(config.OUTPUT_DIR, "forecast_diagnostics.md")
-MODELS_DIR = os.path.join(config.BASE_DIR, "models")
+MODELS_DIR = os.path.join(config.OUTPUT_DIR, "models")
 
 
 # =============================================================================
