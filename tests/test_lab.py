@@ -7,6 +7,7 @@ import pytest
 
 from lab import structure
 from lab.forecast import PooledForecaster
+from lab.reorder import Costs, forecast_policy, perfect_policy, play
 from lab.simulator import Market, Observed, Scenario, buyer_rule
 
 
@@ -70,3 +71,12 @@ def test_recovery_finds_demand_that_sales_hide(history):
     recover = structure.fit(obs, "recover").demand.sum() / truth - 1
     assert trust < -0.10
     assert abs(recover) < 0.05
+
+
+def test_perfect_knowledge_is_the_cheapest_policy(history):
+    costs = Costs()
+    model = PooledForecaster().fit(history.observed())
+    perfect = play(history, perfect_policy(history, costs), costs)["cost"]
+    learned = play(history, forecast_policy(model, costs), costs)["cost"]
+    buyer = play(history, buyer_rule, costs)["cost"]
+    assert perfect < learned < buyer
