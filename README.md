@@ -1,6 +1,6 @@
 # demand-forecasting
 
-Monthly demand forecasts per product and per size for a direct-to-consumer apparel brand, built from Shopify order and inventory exports. I wrote the original pipeline at Fracture for inventory planning. This is the same code, published with the company's permission, with every product name, SKU and vendor removed. The real order history stays private, so the repo ships with a generator that produces synthetic exports in the same format.
+Monthly demand forecasts per product and per size for a direct-to-consumer apparel brand, built from Shopify order and inventory exports. I wrote the original pipeline at Fracture for inventory planning. That code is published here with the company's permission, with every product name, SKU and vendor removed. The pooled model and the demand lab were added later for this repo. The real order history stays private, so the repo ships with a generator that produces synthetic exports in the same format.
 
 Synthetic data has one advantage over the real thing. The generator knows the true expected demand behind every simulated order, so the evaluation can say how far each forecast sits from the best any model could do, and three bugs in the original pipeline surfaced that way.
 
@@ -51,6 +51,28 @@ Each seed is a different synthetic catalog. WAPE is total absolute error over to
 The pipeline averages 25.5% against 34.0% for same-month-last-year, the baseline a buyer would otherwise use. Almost all of that gap comes from newer products. Seasonal naive has nothing to say about a product that did not exist a year ago, and on established Tier 1 products the two are even: 22.5% for the pipeline and 23.0% for seasonal naive, averaged over the same six seeds, with the pipeline ahead on three seeds and behind on three. A trailing three-month mean is the worst option because the holdout runs straight into the holiday peak.
 
 Full per-seed numbers, including the Tier 1 split, are in [docs/benchmark.md](docs/benchmark.md).
+
+## Demand lab
+
+The pipeline above treats sales as demand. They differ whenever a product sells out, and the monthly generator has no stockouts at all. `lab/` is a second simulator that does: 600 products, weekly orders that take time to arrive, and promotions aimed at slow weeks. Its models see only what a store would see.
+
+I ran everything in two markets. In the first, demand works the way the models assume. In the second it doesn't: products peak up to eight weeks off their category's season and popularity wanders week to week. Figures below are averages over six seeds, given as first market / second market, with products sold out in about 20% of weeks.
+
+| Question | Usual approach | This repo | Right answer |
+|---|---|---|---|
+| How much demand was there? | Trust sales: 12.4% / 14.3% too low | Within 0.1% / 0.7% | Known |
+| What do 22 weeks of ordering cost? | LightGBM on raw sales: $555K / $787K | $528K / $723K | $472K / $470K |
+| How much do promotions lift sales? | Compare weeks: 1.22x / 1.22x | 1.61x / 1.60x | 1.62x / 1.62x |
+
+`structure.py` treats a sold-out week as "at least this many" and fills in the likely demand with expectation-maximisation. Feeding that to the forecaster cut ordering costs by 5% and 8% against the same model trained on raw sales. The original restocking rule cost $854K and $1,034K. The saving shrinks as holding stock gets more expensive, down to 1% in the first market when a leftover unit costs 4% of its price per week. The dollar figures depend on costs I chose, a 50% margin and 2% weekly holding cost.
+
+Scored against sales, the way a real store would have to do it, the worse forecaster looks better. In the first market that is 35.8% error for the raw-sales model and 38.1% for the corrected one. Against true demand the order flips to 35.6% and 35.3%, a small gap in accuracy that hides a large one in bias: the raw-sales model runs 9.1% low.
+
+Promotions go to slow weeks, so a simple comparison undersells them. Randomizing which weeks get a discount fixes that and still reads 1.44x, because a promotion that works empties the shelf.
+
+`drift.py` breaks the market on purpose and times how long each monitor takes to notice. Adding up forecast errors that lean the same way (CUSUM) caught every planted break in 60 simulated markets each, in a median of 7 to 13 weeks. That is slow. A quicker alarm on single bad weeks caught only a third of the sudden 25% drops in one category.
+
+Every table, including tests with other stock levels and holding costs, is in [docs/lab_results.md](docs/lab_results.md).
 
 ## Bugs the evaluation caught
 
