@@ -5,7 +5,7 @@ import dataclasses
 import numpy as np
 import pytest
 
-from lab import promo, structure
+from lab import drift, promo, structure
 from lab.forecast import PooledForecaster
 from lab.reorder import Costs, forecast_policy, perfect_policy, play
 from lab.simulator import Market, Observed, Scenario, buyer_rule
@@ -86,3 +86,11 @@ def test_promotion_lift_needs_both_corrections(history):
     obs, truth = history.observed(), promo.true_lift(history)
     assert promo.raw_ratio(obs) < truth - 0.2
     assert promo.adjusted(obs, "recover") == pytest.approx(truth, abs=0.12)
+
+
+def test_cusum_adds_up_small_errors_that_lean_one_way():
+    steady = np.full((1, 12), 1.0)
+    noisy = np.tile([1.0, -1.0], 6)[None, :]
+    assert drift.cusum(steady)[-1] == pytest.approx(6.0)
+    assert drift.cusum(noisy)[-1] <= 1.0
+    assert drift.weeks_to_detect(drift.cusum(steady), 2.0, 0) == 5
