@@ -69,6 +69,9 @@ def load_days(con, days):
                         select *, {REASON} as reason
                         from read_parquet(?, hive_partitioning = true, hive_types = {{'received_date': date}})""",
                     [[str(folder / "*.parquet") for _, _, folder in days]])
+        # A resent day replaces its earlier rejects instead of listing them twice
+        con.execute("delete from raw.rejected where received_at::date::varchar in (select unnest(?))",
+                    [[day for day, _, _ in days]])
         con.execute("""insert into raw.rejected
                        select event_id, event_type, line_id, sku, quantity, received_at, reason, ?
                        from landed where reason is not null""", [batch])

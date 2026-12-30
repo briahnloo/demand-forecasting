@@ -61,6 +61,19 @@ def test_a_day_that_was_resent_is_loaded_again(root):
     assert load.load(root, date=day)[0]["loaded"] > 0
 
 
+def test_a_resent_day_does_not_list_its_rejects_twice(root):
+    def rejects():
+        with duckdb.connect(str(root / "warehouse.duckdb"), read_only=True) as con:
+            return con.execute("select count(*), count(distinct event_id) from raw.rejected").fetchone()
+    load.load(root)
+    before = rejects()
+    for folder in (root / "landing").glob("*"):
+        whole = next(folder.glob("*.parquet"))
+        whole.rename(folder / "resent.parquet")       # same events under a new file name
+    assert len(load.load(root)) == len(dates(root))
+    assert rejects() == before and before[0] == before[1] > 0
+
+
 def test_a_nightly_run_picks_up_nights_that_were_missed(root):
     days = sorted(dates(root))
     load.load(root, until=days[2])
