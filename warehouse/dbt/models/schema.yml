@@ -22,3 +22,10 @@ models:
         data_tests: [unique, not_null]
       - name: product
         data_tests: [not_null]
+  - name: fct_product_day
+    description: Net units per product per day of sale. This is what the forecaster reads.
+    columns:
+      - name: sale_date
+        data_tests: [not_null]
+      - name: units
+        data_tests: [not_null]
