@@ -13,3 +13,12 @@ sources:
               - accepted_values:
                   arguments:
                     values: [order_line, refund]
+
+models:
+  - name: fct_order_lines
+    description: One row per order line, net of refunds.
+    columns:
+      - name: line_id
+        data_tests: [unique, not_null]
+      - name: product
+        data_tests: [not_null]
