@@ -1,0 +1,12 @@
+{
+ "events": 10826029,
+ "order_lines": 10000000,
+ "days": 365,
+ "cpus": 2,
+ "daily_refresh_seconds": 14.6,
+ "full_rebuild_seconds": 74.6,
+ "dbt_tests_seconds": 5.2,
+ "product_days_checked": 1780966,
+ "units_out_incremental": 0,
+ "units_out_rebuild": 0
+}
