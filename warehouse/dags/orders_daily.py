@@ -1,9 +1,11 @@
 """
 Daily order load for Airflow 3.
 
-Loads the day that just closed, rebuilds only what changed, runs the dbt tests
-and reconciles. Past days can be backfilled or rerun in any order because the
-load skips events it already has. One run at a time: DuckDB allows one writer.
+Loads every closed day that isn't loaded yet, rebuilds only what changed and
+runs the dbt tests. Airflow does not make up for runs it missed while it was
+down or paused, so each run catches up by itself. The load fails, and Airflow
+retries it, when yesterday has no files. One run at a time: DuckDB allows one
+writer.
 
 Set REPO_DIR and WAREHOUSE_ROOT in the Airflow environment.
 """
@@ -31,8 +33,8 @@ with DAG(
 ) as dag:
     load = BashOperator(
         task_id="load_events",
-        # Airflow 3 passes the date the run starts on, and the day that just closed is the one before
-        bash_command=f"{PYTHON} -m warehouse.load --root {ROOT} --date {{{{ macros.ds_add(ds, -1) }}}}",
+        # Airflow 3 passes the date the run starts on, and the last closed day is the one before
+        bash_command=f"{PYTHON} -m warehouse.load --root {ROOT} --until {{{{ macros.ds_add(ds, -1) }}}}",
         cwd=REPO,
     )
     build = BashOperator(

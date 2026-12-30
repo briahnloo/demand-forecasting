@@ -8,8 +8,9 @@ was loaded is picked up again. Backfills go a month at a time, because checking
 ids against the full history once per day gets slower with every day loaded.
 
 Usage:
-    python -m warehouse.load                      # everything new
-    python -m warehouse.load --date 2025-02-01    # one day, for Airflow and backfills
+    python -m warehouse.load                       # everything new
+    python -m warehouse.load --until 2025-02-01    # everything new up to a day, for the nightly run
+    python -m warehouse.load --date 2025-02-01     # one day only
 """
 
 import argparse
@@ -120,6 +121,9 @@ def main():
     done = load(args.root, args.date, args.until)
     totals = {k: sum(d[k] for d in done) for k in ("landed", "loaded", "repeats", "rejected")}
     print(f"{len(done)} days loaded: " + ", ".join(f"{v:,} {k}" for k, v in totals.items()))
+    # Older days are loaded either way, but a day with no files at all is more likely an outage than no sales
+    if args.until and not (Path(args.root) / "landing" / f"received_date={args.until}").exists():
+        raise SystemExit(f"Nothing landed for {args.until}")
 
 
 if __name__ == "__main__":

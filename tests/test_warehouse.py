@@ -61,6 +61,19 @@ def test_a_day_that_was_resent_is_loaded_again(root):
     assert load.load(root, date=day)[0]["loaded"] > 0
 
 
+def test_a_nightly_run_picks_up_nights_that_were_missed(root):
+    days = sorted(dates(root))
+    load.load(root, until=days[2])
+    assert [d["date"] for d in load.load(root, until=days[6])] == days[3:7]
+
+
+def test_a_day_with_no_files_fails_after_loading_the_rest(root, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["load", "--root", str(root), "--until", "2031-01-01"])
+    with pytest.raises(SystemExit, match="Nothing landed for 2031-01-01"):
+        load.main()
+    assert f"{len(dates(root))} days loaded" in capsys.readouterr().out
+
+
 def test_totals_match_with_days_loaded_in_random_order(root):
     order = dates(root)
     random.Random(1).shuffle(order)
