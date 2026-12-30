@@ -1,0 +1,134 @@
+{
+ "products": 100,
+ "origins": 12,
+ "prophet_fits": 906,
+ "cpus": 2,
+ "prophet_seconds": [
+  {
+   "workers": 1,
+   "seconds": 276.4
+  },
+  {
+   "workers": 2,
+   "seconds": 156.8
+  }
+ ],
+ "pooled_and_scoring_seconds": 4.2,
+ "mean_error": {
+  "pooled": 0.1647,
+  "prophet": 0.2202,
+  "last_year": 0.2746,
+  "trailing": 0.5047,
+  "best_possible": 0.1325
+ },
+ "by_cutoff": [
+  {
+   "last_training_month": "2025-06",
+   "forecasts": 231,
+   "pooled": 0.1561,
+   "prophet": 0.2128,
+   "last_year": 0.2748,
+   "trailing": 0.2546,
+   "best_possible": 0.1186
+  },
+  {
+   "last_training_month": "2025-05",
+   "forecasts": 231,
+   "pooled": 0.1573,
+   "prophet": 0.2057,
+   "last_year": 0.2945,
+   "trailing": 0.4233,
+   "best_possible": 0.1216
+  },
+  {
+   "last_training_month": "2025-04",
+   "forecasts": 231,
+   "pooled": 0.1629,
+   "prophet": 0.2395,
+   "last_year": 0.3288,
+   "trailing": 0.5862,
+   "best_possible": 0.1231
+  },
+  {
+   "last_training_month": "2025-03",
+   "forecasts": 231,
+   "pooled": 0.1674,
+   "prophet": 0.2716,
+   "last_year": 0.3343,
+   "trailing": 0.6393,
+   "best_possible": 0.1307
+  },
+  {
+   "last_training_month": "2025-02",
+   "forecasts": 225,
+   "pooled": 0.1718,
+   "prophet": 0.2191,
+   "last_year": 0.2627,
+   "trailing": 0.6383,
+   "best_possible": 0.1455
+  },
+  {
+   "last_training_month": "2025-01",
+   "forecasts": 225,
+   "pooled": 0.1787,
+   "prophet": 0.221,
+   "last_year": 0.2546,
+   "trailing": 0.7594,
+   "best_possible": 0.1575
+  },
+  {
+   "last_training_month": "2024-12",
+   "forecasts": 225,
+   "pooled": 0.1834,
+   "prophet": 0.2135,
+   "last_year": 0.263,
+   "trailing": 0.5969,
+   "best_possible": 0.1566
+  },
+  {
+   "last_training_month": "2024-11",
+   "forecasts": 225,
+   "pooled": 0.1684,
+   "prophet": 0.1966,
+   "last_year": 0.2588,
+   "trailing": 0.3184,
+   "best_possible": 0.1416
+  },
+  {
+   "last_training_month": "2024-10",
+   "forecasts": 225,
+   "pooled": 0.1536,
+   "prophet": 0.2085,
+   "last_year": 0.25,
+   "trailing": 0.4771,
+   "best_possible": 0.1189
+  },
+  {
+   "last_training_month": "2024-09",
+   "forecasts": 225,
+   "pooled": 0.1473,
+   "prophet": 0.2031,
+   "last_year": 0.2492,
+   "trailing": 0.5309,
+   "best_possible": 0.1183
+  },
+  {
+   "last_training_month": "2024-08",
+   "forecasts": 222,
+   "pooled": 0.161,
+   "prophet": 0.2234,
+   "last_year": 0.2543,
+   "trailing": 0.4995,
+   "best_possible": 0.1219
+  },
+  {
+   "last_training_month": "2024-07",
+   "forecasts": 222,
+   "pooled": 0.1684,
+   "prophet": 0.2275,
+   "last_year": 0.2699,
+   "trailing": 0.3327,
+   "best_possible": 0.1359
+  }
+ ]
+}
