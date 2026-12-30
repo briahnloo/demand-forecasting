@@ -12,3 +12,4 @@ duckdb>=1.1
 pyarrow>=17
 dbt-duckdb>=1.9
 ray>=2.40
+pyspark>=3.5

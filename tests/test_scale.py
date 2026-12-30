@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 import ray
 
-from scale import backtest
+from scale import backtest, engines
 
 
 @pytest.fixture(scope="module")
@@ -57,3 +57,8 @@ def test_forecasts_never_see_past_the_cutoff(data):
     before = backtest.prophet_slice(panel, cut, names)
     panel.iloc[:, cut + 1:] = 1e6
     assert np.allclose(before["prophet"], backtest.prophet_slice(panel, cut, names)["prophet"])
+
+
+def test_engines_agree(tmp_path):
+    engines.write_rows(tmp_path / "orders", 40_000)
+    assert engines.with_pandas(tmp_path / "orders") == engines.with_duckdb(tmp_path / "orders")
