@@ -1,9 +1,11 @@
 """
 Simulate the order events a store's webhooks would deliver.
 
-Webhooks promise to deliver at least once and in no particular order, so the
-feed has redelivered events, orders that turn up days late, refunds that arrive
-before the order they refund, and corrupted copies that are later resent whole.
+Shopify can send a webhook twice and doesn't promise any order, so the feed has
+redelivered events, orders that turn up days late, refunds that arrive before
+the order they refund, and corrupted copies that are later resent whole.
+event_id plays the part of the X-Shopify-Webhook-Id header. Shopify can also
+fail to deliver an event at all, and this feed never does that.
 
 Events land in one folder per day received. The right answer, units per product
 per day net of refunds, is written to a separate file that the loader and the

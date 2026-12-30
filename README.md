@@ -94,13 +94,13 @@ Every table, including tests with other stock levels and holding costs, is in [d
 
 ## Warehouse
 
-`warehouse/` builds the same daily sales from a live feed. Store webhooks promise to deliver at least once and in no particular order, so `events.py` simulates one that repeats 3% of events, delivers 2% up to five days late, sends some refunds before their order, and corrupts a few that are later resent.
+`warehouse/` builds the same daily sales from a live feed. Shopify can send the same webhook twice and doesn't promise any order, so `events.py` simulates a feed that repeats 3% of events, delivers 2% up to five days late, sends some refunds before their order, and corrupts a few that are later resent.
 
 `load.py` loads each day in one transaction and skips events it already has, so a crash leaves nothing half done and any day can be rerun. dbt then rebuilds only the order lines and sale dates that changed, including old dates touched by a late refund. `reconcile.py` compares every product and day with the simulator's own totals.
 
 On 10 million order lines, a daily refresh took 14.6 seconds against 74.6 for a full rebuild on two cores, and both matched the true totals on all 1,780,966 product-days with no units out. About eight of the 14.6 seconds is dbt starting up.
 
-`dags/orders_daily.py` runs this nightly in Airflow 3. I ran three days through it out of order with `airflow dags test`. It has not run on a deployed Airflow server.
+`dags/orders_daily.py` runs the load and the dbt build nightly in Airflow 3. Airflow doesn't go back for nights it missed, so each run loads every closed day that isn't in yet. It fails if yesterday has no files, since that looks more like an outage than a day without sales. I checked skipped nights, a repeated night and a missing day with `airflow dags test`. It has not run on a deployed Airflow server.
 
 ## Scale
 
@@ -135,6 +135,8 @@ In the Prophet pipeline, products with six to seventeen months of history get no
 The generator's demand is multiplicative trend times seasonality, which is close to how Prophet is configured here. The lab adds stockouts, promotions and viral spikes, but its models still know the general form demand takes. Even the second market is one I designed. Competitors, price changes and products that steal sales from each other are missing from both simulators.
 
 Model settings were picked once by hand and never tuned. The size allocation step still runs on the Prophet forecasts.
+
+Shopify also [doesn't guarantee](https://shopify.dev/docs/apps/webhooks/best-practices) that every webhook arrives. The simulated feed never loses one, so a real store would need a regular job that compares the warehouse with Shopify's own order list and fills the gaps.
 
 Nothing here has run in production. It has no alerting, access control or secrets handling, the warehouse is a single DuckDB file with one writer, and nothing has been tested against a live Shopify store.
 
