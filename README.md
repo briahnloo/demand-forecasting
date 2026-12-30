@@ -2,8 +2,6 @@
 
 Monthly demand forecasts per product and per size for a direct-to-consumer apparel brand, built from Shopify order and inventory exports. I wrote the original pipeline at Fracture for inventory planning. That code is published here with the company's permission, with every product name, SKU and vendor removed. The pooled model and the demand lab were added later for this repo. The real order history stays private, so the repo ships with a generator that produces synthetic exports in the same format.
 
-Synthetic data has one advantage over the real thing. The generator knows the true expected demand behind every simulated order, so the evaluation can say how far each forecast sits from the best any model could do, and three bugs in the original pipeline surfaced that way.
-
 ## The data is made up
 
 I can't share the company's real orders, so I wrote code that invents a store and trained the models on that. Every result here describes how the models did in a world I built. Real customers are messier, and real sales would probably make some of these numbers look worse, maybe by a lot. Use them to compare the models with each other. If someone wanted to order actual inventory with this, I'd test it on their own sales history first.
@@ -16,7 +14,8 @@ Made-up data does have one advantage. I know the true demand behind every simula
 |---|---|---|
 | Clean orders, map SKUs to products, build monthly sales | `data_prep.py` | `sku_product_mapping.csv`, `monthly_product_sales.csv`, data quality report |
 | Size mix per category and per product | `size_allocation.py` | `category_size_ratios.csv`, `product_size_ratios.csv` |
-| Three-month product forecasts | `product_forecast.py` | `product_forecasts.csv`, one chart per product |
+| Three-month product forecasts, one Prophet model each | `product_forecast.py` | `product_forecasts.csv`, one chart per product |
+| Three-month product forecasts, one model for all products | `pooled_forecast.py` | `pooled_forecasts.csv` |
 | Split product forecasts into SKUs | `sku_allocation.py` | `sku_forecasts.csv` |
 | Score against held-out months | `evaluate.py` | `evaluation.md` |
 
@@ -24,13 +23,15 @@ Real Shopify exports are messy in specific ways, and `data_prep.py` handles each
 
 Forecasting happens at the product level, because size-level series are too sparse to model. Products are sorted into tiers by how many months they have sold. Tier 1 (six months or more) gets a Prophet model with multiplicative seasonality, and yearly seasonality switches on once a product has 18 months. Tier 2 (three to five months) gets Prophet with trend only. Tier 3 (one or two months) is forecast at the category's average monthly units per product.
 
-Size allocation then splits each product forecast across its SKUs. A product with plenty of sales history uses mostly its own size mix; one with little history leans on its category's mix, with the blend weight set by units sold (80/20 above 100 units, 50/50 above 50, 20/80 below that). Largest-remainder rounding keeps the integer SKU forecasts summing to the product total.
+The pooled model is a later addition. A product with eight months of sales gives Prophet eight points to learn from, so `pooled_forecast.py` trains a single LightGBM model on every product together. Each forecast starts from the product's recent level times its category's seasonal shape, and LightGBM learns the correction. Its 80% ranges are conformal: the model forecasts from earlier cut-off months, and the size of those misses sets the width.
+
+Size allocation then splits each Prophet forecast across its SKUs. A product with plenty of sales history uses mostly its own size mix; one with little history leans on its category's mix, with the blend weight set by units sold (80/20 above 100 units, 50/50 above 50, 20/80 below that). Largest-remainder rounding keeps the integer SKU forecasts summing to the product total.
 
 ## Synthetic data
 
 `generate_data.py` simulates 36 products across eight categories from January 2022 to September 2025, then three more months that are held back for scoring. Each product has its own base level, trend and launch date. Warm-weather categories peak in summer and cold-weather ones in winter, November and December get a holiday lift, and new products sell above their eventual level for their first few months. Daily units are Poisson draws from that expected demand, so even a perfect model has error. The oracle row in the results is that floor.
 
-The exports reproduce the problems above on purpose: 30% of SKUs carry a warehouse prefix, the first four months have no SKUs at all, two products are missing from the inventory file, and 2% of orders are refunded.
+The exports reproduce the problems above on purpose: 30% of SKUs carry a warehouse prefix, about 60% of order lines in the first four months have no SKU, two products are missing from the inventory file, and 2% of orders are refunded.
 
 ## Results
 
@@ -38,19 +39,23 @@ Each seed is a different synthetic catalog. WAPE is total absolute error over to
 
 ![Forecast error by method across six seeds](docs/benchmark.png)
 
-| Seed | Pipeline | Seasonal naive | Trailing 3-month mean | Oracle | 80% interval coverage |
+| Seed | Pooled LightGBM | Prophet pipeline | Seasonal naive | Trailing 3-month mean | Oracle |
 |---|---|---|---|---|---|
-| 5 | 22.0% | 34.4% | 40.5% | 10.9% | 56% |
-| 7 | 24.9% | 42.4% | 50.7% | 10.1% | 53% |
-| 11 | 23.4% | 38.6% | 47.2% | 9.4% | 58% |
-| 23 | 25.4% | 24.7% | 52.0% | 10.5% | 47% |
-| 42 | 27.2% | 36.3% | 41.1% | 8.2% | 54% |
-| 99 | 30.1% | 27.5% | 59.8% | 10.6% | 52% |
-| Mean | 25.5% | 34.0% | 48.6% | 10.0% | 53% |
+| 5 | 13.0% | 22.0% | 34.4% | 40.5% | 10.9% |
+| 7 | 13.9% | 24.9% | 42.4% | 50.7% | 10.1% |
+| 11 | 9.8% | 23.4% | 38.6% | 47.2% | 9.4% |
+| 23 | 16.0% | 25.4% | 24.7% | 52.0% | 10.5% |
+| 42 | 16.5% | 27.2% | 36.3% | 41.1% | 8.2% |
+| 99 | 21.4% | 30.1% | 27.5% | 59.8% | 10.6% |
+| Mean | 15.1% | 25.5% | 34.0% | 48.6% | 10.0% |
 
-The pipeline averages 25.5% against 34.0% for same-month-last-year, the baseline a buyer would otherwise use. Almost all of that gap comes from newer products. Seasonal naive has nothing to say about a product that did not exist a year ago, and on established Tier 1 products the two are even: 22.5% for the pipeline and 23.0% for seasonal naive, averaged over the same six seeds, with the pipeline ahead on three seeds and behind on three. A trailing three-month mean is the worst option because the holdout runs straight into the holiday peak.
+The pooled model averages 15.1%, against 25.5% for the Prophet pipeline and 34.0% for same-month-last-year, the baseline a buyer would otherwise use. A perfect model would still miss by 10.0%.
 
-Full per-seed numbers, including the Tier 1 split, are in [docs/benchmark.md](docs/benchmark.md).
+Prophet's lead over seasonal naive comes almost entirely from newer products, which have no last year to copy. On established Tier 1 products those two are even, 22.5% and 23.0%, while the pooled model gets 14.8%. A trailing three-month mean is the worst option because the holdout runs straight into the holiday peak.
+
+The pooled model assumes products in a category share a season, and the generator builds them that way. Expect a smaller lead on real sales.
+
+Full per-seed numbers, including the Tier 1 split and interval coverage, are in [docs/benchmark.md](docs/benchmark.md).
 
 ## Demand lab
 
@@ -84,11 +89,13 @@ The Tier 3 fallback divided a category's total units by the number of months, wh
 
 ## Limitations
 
-The 80% intervals cover only about half of outcomes. Prophet estimates noise from the residuals of a short monthly series and the intervals come out too narrow, so they should not drive safety stock without recalibration on held-out months.
+Prophet's 80% intervals cover only about half of outcomes, because it estimates noise from the residuals of a short monthly series. The pooled model's conformal intervals cover 78% on average, but between 68% and 86% depending on the seed.
 
-Products with six to seventeen months of history get no yearly seasonality. A cold-weather product launched in autumn sells less each month into spring, and the trend term extrapolates that seasonal decline as permanent. Borrowing the category's seasonal shape for these products is the obvious next change.
+In the Prophet pipeline, products with six to seventeen months of history get no yearly seasonality. A cold-weather product launched in autumn sells less each month into spring, and the trend term extrapolates that seasonal decline as permanent. The pooled model avoids this by borrowing the category's seasonal shape.
 
-The generator's demand is multiplicative trend times seasonality, which is close to how Prophet is configured here. Real demand has stockouts, promotions and viral spikes that this data does not, so these numbers are an upper bound on what to expect from real exports.
+The generator's demand is multiplicative trend times seasonality, which is close to how Prophet is configured here. The lab adds stockouts, promotions and viral spikes, but its models still know the general form demand takes. Even the second market is one I designed. Competitors, price changes and products that steal sales from each other are missing from both simulators.
+
+Model settings were picked once by hand and never tuned. The size allocation step still runs on the Prophet forecasts.
 
 ## Running it
 
@@ -96,8 +103,9 @@ Python 3.10 or later.
 
 ```bash
 pip install -r requirements.txt
-make            # generate data, run the pipeline, score it (about 20 seconds)
+make            # generate data, run the pipeline, score it (about 30 seconds)
 make benchmark  # six seeds, rewrites docs/benchmark.md and docs/benchmark.png
+make lab        # every lab experiment, rewrites docs/lab_results.md (about 5 minutes)
 make test
 ```
 
