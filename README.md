@@ -55,6 +55,8 @@ The pooled model averages 15.1%, against 25.5% for the Prophet pipeline and 34.0
 
 Prophet's lead over seasonal naive comes almost entirely from newer products, which have no last year to copy. On established Tier 1 products those two are even, 22.5% and 23.0%, while the pooled model gets 14.8%. A trailing three-month mean is the worst option because the holdout runs straight into the holiday peak.
 
+One holdout can flatter a model, so `scale/backtest.py` repeats the test from twelve different months on a separate catalog of 100 products. The pooled model had the lowest error in all twelve, averaging 16.5% against 22.0% for Prophet, 27.5% for the same month last year and 13.3% for a perfect model.
+
 The pooled model assumes products in a category share a season, and the generator builds them that way. Expect a smaller lead on real sales.
 
 Full per-seed numbers, including the Tier 1 split and interval coverage, are in [docs/benchmark.md](docs/benchmark.md).
@@ -90,6 +92,22 @@ Every table, including tests with other stock levels and holding costs, is in [d
 On 10 million order lines, a daily refresh took 14.6 seconds against 74.6 for a full rebuild on two cores, and both matched the true totals on all 1,780,966 product-days with no units out. About eight of the 14.6 seconds is dbt starting up.
 
 `dags/orders_daily.py` runs this nightly in Airflow 3. I ran three days through it out of order with `airflow dags test`. It has not run on a deployed Airflow server.
+
+## Scale
+
+The backtest is 906 separate Prophet fits, which split cleanly. `scale/backtest.py` sends slices of products to Ray workers, retries a slice if its worker dies, and picks up from saved slices after a stop. Going from one worker to two cut it from 276 to 157 seconds. That is one machine with two cores; the same script takes `--address` to join a cluster, which I haven't tried.
+
+The pooled model made the same forecasts more accurately in about 4 seconds on one machine. Spreading out the slow model was worth less than replacing it.
+
+`scale/engines.py` cleans and totals order lines by product and month in three engines, on that same machine with 6 GB each:
+
+| Order lines | pandas | DuckDB | Spark |
+|---|---|---|---|
+| 1 million | 3.9 s | 0.4 s | 40.8 s |
+| 10 million | 32.8 s | 2.0 s | 48.7 s |
+| 100 million | out of memory | 17.0 s | 204.1 s |
+
+Spark's times include starting up, and one machine is not what it is for. The table says a store this size doesn't need it. Data that no longer fits on one machine would.
 
 ## Bugs the evaluation caught
 
