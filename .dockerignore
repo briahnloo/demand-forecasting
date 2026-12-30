@@ -1,0 +1,9 @@
+.git
+.github
+data
+outputs
+models
+**/__pycache__
+.venv
+.coverage*
+docs/*.png
