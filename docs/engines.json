@@ -1,0 +1,71 @@
+{
+ "cpus": 2,
+ "runs": [
+  {
+   "rows": 1000000,
+   "engine": "pandas",
+   "seconds": 3.9,
+   "peak_gb": 0.53,
+   "groups": 179196,
+   "units": 1459721
+  },
+  {
+   "rows": 1000000,
+   "engine": "duckdb",
+   "seconds": 0.4,
+   "peak_gb": 0.12,
+   "groups": 179196,
+   "units": 1459721
+  },
+  {
+   "rows": 1000000,
+   "engine": "spark",
+   "seconds": 40.8,
+   "groups": 179196,
+   "units": 1459721
+  },
+  {
+   "rows": 10000000,
+   "engine": "pandas",
+   "seconds": 32.8,
+   "peak_gb": 3.27,
+   "groups": 180000,
+   "units": 14599650
+  },
+  {
+   "rows": 10000000,
+   "engine": "duckdb",
+   "seconds": 2.0,
+   "peak_gb": 0.13,
+   "groups": 180000,
+   "units": 14599650
+  },
+  {
+   "rows": 10000000,
+   "engine": "spark",
+   "seconds": 48.7,
+   "groups": 180000,
+   "units": 14599650
+  },
+  {
+   "rows": 100000000,
+   "engine": "pandas",
+   "failed": "out of memory"
+  },
+  {
+   "rows": 100000000,
+   "engine": "duckdb",
+   "seconds": 17.0,
+   "peak_gb": 0.14,
+   "groups": 180000,
+   "units": 145997605
+  },
+  {
+   "rows": 100000000,
+   "engine": "spark",
+   "seconds": 204.1,
+   "groups": 180000,
+   "units": 145997605
+  }
+ ]
+}
