@@ -8,6 +8,15 @@ I can't share the company's real orders, so I wrote code that invents a store an
 
 Made-up data does have one advantage. I know the true demand behind every simulated sale, including the sales that never happened because a product ran out, so each model can be graded against the right answer. No real store can do that.
 
+## What is here
+
+| Folder | What it does |
+|---|---|
+| Top level | The monthly pipeline: clean Shopify exports, forecast products, split into sizes, score |
+| `lab/` | A store simulator with stockouts and promotions, and models that correct for them |
+| `warehouse/` | Order events loaded incrementally into DuckDB, modeled in dbt, scheduled with Airflow |
+| `scale/` | A backtest split across Ray workers, and the same job timed in pandas, DuckDB and Spark |
+
 ## Pipeline
 
 | Step | Script | Output |
@@ -127,16 +136,25 @@ The generator's demand is multiplicative trend times seasonality, which is close
 
 Model settings were picked once by hand and never tuned. The size allocation step still runs on the Prophet forecasts.
 
+Nothing here has run in production. It has no alerting, access control or secrets handling, the warehouse is a single DuckDB file with one writer, and nothing has been tested against a live Shopify store.
+
 ## Running it
 
-Python 3.10 or later.
+Python 3.12 or later. The `.lock` files hold the exact versions the tests run on.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.lock
 make            # generate data, run the pipeline, score it (about 30 seconds)
 make benchmark  # six seeds, rewrites docs/benchmark.md and docs/benchmark.png
 make lab        # every lab experiment, rewrites docs/lab_results.md (about 5 minutes)
-make test
+
+pip install -r requirements-dev.lock   # adds dbt, Ray, Spark and the test tools
+make warehouse  # simulate events, load them, build and test the dbt models, reconcile
+make backtest   # twelve-month backtest on Ray, rewrites docs/backtest.json (about 8 minutes)
+make engines    # pandas, DuckDB and Spark up to 100 million rows, needs Java (about 8 minutes)
+make test lint
 ```
 
-To run on real exports, put `orders_export.csv` and `inventory_export.csv` from Shopify in `data/` and skip `make data`. Category prefixes and size codes are set in `config.py`.
+Or in a container: `docker build -t demand-forecasting . && docker run --rm demand-forecasting`.
+
+To run on real exports, put `orders_export.csv` and `inventory_export.csv` from Shopify in `data/` and skip `make data`. `DEMAND_DATA_DIR` and `DEMAND_OUTPUT_DIR` point the pipeline at other folders. Category prefixes and size codes are set in `config.py`.
