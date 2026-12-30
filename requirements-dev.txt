@@ -1,0 +1,11 @@
+# Everything: the pipeline, the warehouse, the distributed runs, tests and lint
+-r requirements.txt
+duckdb>=1.1
+dbt-duckdb>=1.9
+pyarrow>=17
+ray>=2.40
+pyspark>=3.5
+pytest>=8
+coverage>=7.10
+ruff>=0.8
+pip-audit>=2.7
