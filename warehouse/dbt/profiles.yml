@@ -1,0 +1,7 @@
+demand_warehouse:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_DB', '../../data/warehouse/warehouse.duckdb') }}"
+      threads: 2

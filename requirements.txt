@@ -10,3 +10,4 @@ scikit-learn>=1.5      # LightGBM needs it for LGBMRegressor but does not instal
 scipy>=1.11
 duckdb>=1.1
 pyarrow>=17
+dbt-duckdb>=1.9

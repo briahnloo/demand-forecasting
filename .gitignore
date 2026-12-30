@@ -1,8 +1,13 @@
-data/
-outputs/
-models/
+/data/
+/outputs/
+/models/
 __pycache__/
 .pytest_cache/
 *.pyc
 .venv/
 .DS_Store
+.coverage*
+logs/
+target/
+spark-warehouse/
+.user.yml
