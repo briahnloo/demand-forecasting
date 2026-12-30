@@ -81,6 +81,16 @@ Promotions go to slow weeks, so a simple comparison undersells them. Randomizing
 
 Every table, including tests with other stock levels and holding costs, is in [docs/lab_results.md](docs/lab_results.md).
 
+## Warehouse
+
+`warehouse/` builds the same daily sales from a live feed. Store webhooks promise to deliver at least once and in no particular order, so `events.py` simulates one that repeats 3% of events, delivers 2% up to five days late, sends some refunds before their order, and corrupts a few that are later resent.
+
+`load.py` loads each day in one transaction and skips events it already has, so a crash leaves nothing half done and any day can be rerun. dbt then rebuilds only the order lines and sale dates that changed, including old dates touched by a late refund. `reconcile.py` compares every product and day with the simulator's own totals.
+
+On 10 million order lines, a daily refresh took 14.6 seconds against 74.6 for a full rebuild on two cores, and both matched the true totals on all 1,780,966 product-days with no units out. About eight of the 14.6 seconds is dbt starting up.
+
+`dags/orders_daily.py` runs this nightly in Airflow 3. I ran three days through it out of order with `airflow dags test`. It has not run on a deployed Airflow server.
+
 ## Bugs the evaluation caught
 
 Order timestamps were converted to UTC before taking the date. A 9pm Pacific order on September 30 became an October 1 order, which added a sliver of October to the end of the export. The models treated that sliver as the latest month of sales, a near-total collapse in demand. Dates are now taken as written in the store's time zone.
