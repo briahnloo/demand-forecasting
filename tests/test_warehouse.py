@@ -1,9 +1,11 @@
 """The warehouse ends up right however badly the events are delivered."""
 
+import random
+
 import duckdb
 import pytest
 
-from warehouse import events, load
+from warehouse import benchmark, events, load, reconcile
 
 
 @pytest.fixture
@@ -57,3 +59,23 @@ def test_a_day_that_was_resent_is_loaded_again(root):
     whole.unlink()
     kept.rename(whole)
     assert load.load(root, date=day)[0]["loaded"] > 0
+
+
+def test_totals_match_with_days_loaded_in_random_order(root):
+    order = dates(root)
+    random.Random(1).shuffle(order)
+    for i, day in enumerate(order):
+        load.load(root, date=day)
+        if i in (5, 15, len(order) - 1):       # incremental builds along the way
+            benchmark.dbt_build(root)
+    compared, wrong, units = reconcile.reconcile(root)
+    assert compared > 300 and wrong == 0 and units == 0
+
+
+def test_reconcile_notices_a_single_missing_unit(root):
+    load.load(root)
+    benchmark.dbt_build(root)
+    with duckdb.connect(str(root / "warehouse.duckdb")) as con:
+        con.execute("""update marts.fct_product_day set units = units - 1
+                       where (sale_date, product) = (select min((sale_date, product)) from marts.fct_product_day)""")
+    assert reconcile.reconcile(root)[1:] == (1, 1)
